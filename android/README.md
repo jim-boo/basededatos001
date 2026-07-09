@@ -7,7 +7,10 @@ y cortinas (con porcentaje de apertura y botones Abrir/Parar/Cerrar).
 
 - 🔍 **Descubrimiento automático**: lista todos los dispositivos de tu cuenta Smart Life.
 - 💡 **Control visual**: interruptores, deslizadores de brillo y de apertura, igual que la app web de este repositorio.
-- 📤 **Configuración compartible**: exporta la configuración con un toque y impórtala en otro teléfono — misma casa en todos los dispositivos.
+- 🎨 **Color en luces RGB**: deslizador de tono y muestras rápidas de 8 colores, con vuelta a luz blanca.
+- ✨ **Escenas** (tap-to-run): las escenas de tu hogar en Smart Life aparecen arriba y se activan con un toque.
+- ✏️ **Nombres personalizados**: toca el nombre de cualquier tarjeta para renombrarla; los nombres viajan con la configuración compartida.
+- 📤 **Configuración compartible**: exporta la configuración (credenciales + nombres) con un toque y impórtala en otro teléfono — misma casa en todos los dispositivos.
 - 🌙 Tema claro/oscuro automático (colores dinámicos Material You en Android 12+).
 - 📶 Estado en línea/sin conexión de cada dispositivo en tiempo real.
 
@@ -25,6 +28,8 @@ sus servidores hace falta un proyecto (gratuito) en su plataforma de desarrollad
    - *Data Center*: elige el de tu app Smart Life. En España normalmente es **Central Europe Data Center**.
 3. En la pantalla de autorización de APIs deja marcadas al menos:
    **IoT Core** y **Authorization Token Management** (versión de prueba gratuita).
+   Para las **escenas**, suscríbete también a **Smart Home Scene Linkage**
+   (si no está autorizada, la app funciona igual pero sin la fila de escenas).
 4. Dentro del proyecto, pestaña **Devices → Link Tuya App Account → Add App Account**:
    - Aparece un código QR.
    - En tu móvil, abre **Smart Life → Yo → ⛶ (escanear, arriba a la derecha)** y escanéalo.
@@ -94,14 +99,16 @@ android/
 2. Descarga los dispositivos de la cuenta Smart Life vinculada
    (`/v1.0/iot-01/associated-users/devices`), con su estado actual.
 3. Cada control de la interfaz envía **comandos estándar de Tuya**
-   (`switch_led`, `bright_value_v2`, `percent_control`, `control`…) a
-   `/v1.0/devices/{id}/commands`.
-4. La interfaz se actualiza de forma *optimista*: el cambio se ve al instante
+   (`switch_led`, `bright_value_v2`, `colour_data_v2`, `percent_control`,
+   `control`, `work_mode`…) a `/v1.0/devices/{id}/commands`.
+4. Las **escenas** se obtienen de `/v1.0/homes/{home_id}/scenes` (los hogares
+   se deducen del `owner_id` de los dispositivos) y se lanzan con
+   `/v1.0/homes/{home_id}/scenes/{scene_id}/trigger`.
+5. La interfaz se actualiza de forma *optimista*: el cambio se ve al instante
    y, si la nube lo rechaza, se recarga el estado real y se muestra el error.
 
 ## 🚧 Ideas para ampliar
 
-- Color de las luces RGB (`colour_data_v2`).
-- Escenas y automatizaciones (`/v1.0/homes/{home_id}/scenes`).
 - Actualización de estado en tiempo real vía Pulsar/MQTT de Tuya.
-- Nombres y salas personalizados incluidos en la configuración compartida.
+- Agrupación por salas/hogares.
+- Temperatura de color de las luces blancas (`temp_value_v2`).

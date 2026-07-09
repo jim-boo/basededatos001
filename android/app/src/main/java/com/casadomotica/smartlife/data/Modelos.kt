@@ -8,6 +8,8 @@ data class Dispositivo(
     val productName: String,
     val online: Boolean,
     val estados: Map<String, Any?>,
+    /** ID del hogar (home) al que pertenece; se usa para listar escenas. */
+    val ownerId: String = "",
 ) {
     /** Primer code booleano tipo interruptor (switch_led, switch_1, switch…). */
     val codigoInterruptor: String?
@@ -28,6 +30,27 @@ data class Dispositivo(
     /** Posición de persiana/cortina (0-100). Se escribe en percent_control. */
     val posicion: Int?
         get() = ((estados["percent_control"] ?: estados["percent_state"]) as? Number)?.toInt()
+
+    /** Color de luces RGB (colour_data / colour_data_v2). */
+    val color: ColorLuz?
+        get() {
+            val code = estados.keys.firstOrNull { it.startsWith("colour_data") } ?: return null
+            val esV2 = code.endsWith("_v2")
+            val hue = try {
+                when (val crudo = estados[code]) {
+                    is org.json.JSONObject -> crudo.optInt("h", 0)
+                    is String -> if (crudo.isBlank()) 0 else org.json.JSONObject(crudo).optInt("h", 0)
+                    else -> 0
+                }
+            } catch (_: Exception) {
+                0
+            }
+            return ColorLuz(code, esV2, hue)
+        }
+
+    /** ¿La luz distingue entre modo blanco y modo color? */
+    val tieneModoTrabajo: Boolean
+        get() = estados.containsKey("work_mode")
 
     val esPersiana: Boolean
         get() = categoria in setOf("cl", "clkg", "jdcljqr") || estados.containsKey("percent_control")
@@ -50,3 +73,12 @@ data class Dispositivo(
 }
 
 data class Brillo(val code: String, val valor: Int, val rango: IntRange)
+
+/** Punto de datos de color: code, versión y tono (hue 0-360) actual. */
+data class ColorLuz(val code: String, val esV2: Boolean, val hue: Int) {
+    /** Valor máximo de saturación y brillo según la versión del punto de datos. */
+    val maxSV: Int get() = if (esV2) 1000 else 255
+}
+
+/** Escena de Smart Life (tap-to-run) que puede activarse con un toque. */
+data class Escena(val id: String, val nombre: String, val homeId: String)

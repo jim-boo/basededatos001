@@ -45,17 +45,48 @@ object AppConfig {
 
     fun configurada(ctx: Context): Boolean = leer(ctx) != null
 
+    // ---------- Nombres personalizados de dispositivos ----------
+
+    /** Mapa dispositivoId → nombre elegido por el usuario en esta app. */
+    fun leerNombres(ctx: Context): Map<String, String> {
+        val crudo = prefs(ctx).getString("nombres", null) ?: return emptyMap()
+        return try {
+            val json = JSONObject(crudo)
+            json.keys().asSequence().associateWith { json.getString(it) }
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    /** Guarda (o borra, si está en blanco) el nombre personalizado de un dispositivo. */
+    fun guardarNombre(ctx: Context, dispositivoId: String, nombre: String) {
+        val mapa = leerNombres(ctx).toMutableMap()
+        if (nombre.isBlank()) mapa.remove(dispositivoId) else mapa[dispositivoId] = nombre.trim()
+        val json = JSONObject()
+        mapa.forEach { (k, v) -> json.put(k, v) }
+        prefs(ctx).edit().putString("nombres", json.toString()).apply()
+    }
+
+    private fun guardarNombres(ctx: Context, mapa: Map<String, String>) {
+        val json = JSONObject()
+        mapa.forEach { (k, v) -> json.put(k, v) }
+        prefs(ctx).edit().putString("nombres", json.toString()).apply()
+    }
+
     // ---------- Compartir configuración entre dispositivos ----------
 
     /** Exporta la configuración como JSON. ¡Contiene secretos: compartir solo en privado! */
     fun exportarJson(ctx: Context): String? {
         val c = leer(ctx) ?: return null
+        val nombres = JSONObject()
+        leerNombres(ctx).forEach { (k, v) -> nombres.put(k, v) }
         return JSONObject()
             .put("app", "casa-domotica-smartlife")
-            .put("version", 1)
+            .put("version", 2)
             .put("accessId", c.accessId)
             .put("accessSecret", c.accessSecret)
             .put("endpoint", c.endpoint)
+            .put("nombres", nombres)
             .toString(2)
     }
 
@@ -70,6 +101,11 @@ object AppConfig {
                 "El JSON no contiene accessId, accessSecret y endpoint"
             } else {
                 guardar(ctx, Credenciales(id, secret, endpoint))
+                // Nombres personalizados incluidos en la configuración compartida (v2).
+                json.optJSONObject("nombres")?.let { n ->
+                    val mapa = n.keys().asSequence().associateWith { n.getString(it) }
+                    guardarNombres(ctx, mapa)
+                }
                 null
             }
         } catch (e: Exception) {

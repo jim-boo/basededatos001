@@ -1,6 +1,7 @@
 package com.casadomotica.smartlife.tuya
 
 import com.casadomotica.smartlife.data.Dispositivo
+import com.casadomotica.smartlife.data.Escena
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -62,15 +63,17 @@ class TuyaClient(
         conToken: Boolean = true,
     ): JSONObject {
         if (conToken) renovarTokenSiHaceFalta()
+        // OkHttp exige cuerpo (aunque sea vacío) en las peticiones POST.
+        val cuerpoEfectivo = cuerpo ?: if (metodo == "POST") "" else null
         val t = System.currentTimeMillis().toString()
-        val hashCuerpo = sha256Hex((cuerpo ?: "").toByteArray(Charsets.UTF_8))
+        val hashCuerpo = sha256Hex((cuerpoEfectivo ?: "").toByteArray(Charsets.UTF_8))
         val stringToSign = "$metodo\n$hashCuerpo\n\n$ruta"
         val tokenActual = if (conToken) token.orEmpty() else ""
         val firma = hmacHex(accessId + tokenActual + t + stringToSign)
 
         val peticion = Request.Builder()
             .url(endpoint + ruta)
-            .method(metodo, cuerpo?.toRequestBody("application/json".toMediaType()))
+            .method(metodo, cuerpoEfectivo?.toRequestBody("application/json".toMediaType()))
             .header("client_id", accessId)
             .header("sign", firma)
             .header("t", t)
@@ -141,6 +144,27 @@ class TuyaClient(
         ejecutar("POST", "/v1.0/devices/$dispositivoId/commands", cuerpo)
     }
 
+    /** Lista las escenas (tap-to-run) de un hogar de Smart Life. */
+    fun listarEscenas(homeId: String): List<Escena> {
+        val json = ejecutar("GET", "/v1.0/homes/$homeId/scenes")
+        val arr = json.optJSONArray("result") ?: return emptyList()
+        val escenas = mutableListOf<Escena>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            escenas += Escena(
+                id = obj.optString("scene_id"),
+                nombre = obj.optString("name", "Escena"),
+                homeId = homeId,
+            )
+        }
+        return escenas.filter { it.id.isNotBlank() }
+    }
+
+    /** Activa una escena con un toque. */
+    fun activarEscena(escena: Escena) {
+        ejecutar("POST", "/v1.0/homes/${escena.homeId}/scenes/${escena.id}/trigger")
+    }
+
     // ---------- Parseo ----------
 
     private fun parsearDispositivo(obj: JSONObject): Dispositivo {
@@ -158,6 +182,7 @@ class TuyaClient(
             productName = obj.optString("product_name", ""),
             online = obj.optBoolean("online", false),
             estados = estados,
+            ownerId = obj.optString("owner_id", ""),
         )
     }
 }
