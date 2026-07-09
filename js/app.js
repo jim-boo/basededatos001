@@ -1,7 +1,7 @@
 /**
  * app.js — Lógica de la interfaz gráfica.
  * Gestiona pestañas, renderizado de tarjetas y las acciones del usuario
- * sobre luces, persianas y pastillas.
+ * sobre luces y persianas.
  */
 (() => {
   "use strict";
@@ -197,74 +197,6 @@
     })
   );
 
-  // ==================== PASTILLAS ====================
-  function proximaHora(horas) {
-    // Devuelve la próxima hora del día a partir de ahora (o null si ya pasaron todas).
-    const ahora = new Date();
-    const minAhora = ahora.getHours() * 60 + ahora.getMinutes();
-    let mejor = null;
-    horas.forEach((h) => {
-      const [hh, mm] = h.split(":").map(Number);
-      const m = hh * 60 + mm;
-      if (m >= minAhora && (mejor === null || m < mejor.min)) mejor = { texto: h, min: m };
-    });
-    return mejor ? mejor.texto : null;
-  }
-
-  function renderPastillas() {
-    const cont = $("#lista-pastillas");
-    const pastillas = Almacen.get("pastillas");
-    if (!pastillas.length) {
-      cont.innerHTML = vacio("💊", "No hay pastillas registradas. Añade tu medicación.");
-      return;
-    }
-    cont.innerHTML = pastillas
-      .map((m) => {
-        const prox = proximaHora(m.horas);
-        const chips = m.horas
-          .map((h) => `<span class="chip ${h === prox && !m.tomadaHoy ? "chip--proxima" : ""}">🕒 ${h}</span>`)
-          .join("");
-        return `
-        <div class="pastilla ${m.tomadaHoy ? "pastilla--tomada" : ""}" data-id="${m.id}">
-          <span class="pastilla__icono">${m.icono}</span>
-          <div class="pastilla__info">
-            <div class="pastilla__nombre">${escapar(m.nombre)}</div>
-            <div class="pastilla__detalle">${escapar(m.dosis)}</div>
-            <div class="pastilla__horas">${chips}</div>
-          </div>
-          <div class="pastilla__acc">
-            <button class="btn ${m.tomadaHoy ? "btn--sec" : "btn--pri"}" data-accion="pastilla-tomar">
-              ${m.tomadaHoy ? "↩️ Deshacer" : "✔️ Tomada"}
-            </button>
-            <button class="btn btn--peligro" data-accion="pastilla-borrar">Eliminar</button>
-          </div>
-        </div>`;
-      })
-      .join("");
-  }
-
-  $("#lista-pastillas").addEventListener("click", (e) => {
-    const accion = e.target.dataset.accion;
-    const fila = e.target.closest(".pastilla");
-    if (!fila) return;
-    const id = fila.dataset.id;
-
-    if (accion === "pastilla-tomar") {
-      const m = Almacen.buscar("pastillas", id);
-      const nuevo = !m.tomadaHoy;
-      Almacen.actualizar("pastillas", id, {
-        tomadaHoy: nuevo,
-        ultimaToma: nuevo ? new Date().toISOString() : null,
-      });
-      renderPastillas();
-      tostada(nuevo ? "💊 ¡Registrada! Que te mejores." : "Marca deshecha");
-    } else if (accion === "pastilla-borrar") {
-      Almacen.borrar("pastillas", id);
-      renderPastillas();
-      tostada("Pastilla eliminada");
-    }
-  });
-
   // ==================== MODAL (añadir) ====================
   const modal = $("#modal");
   const modalForm = $("#modal-form");
@@ -281,17 +213,11 @@
       { name: "sala", etq: "Sala", tipo: "text", req: true },
       { name: "icono", etq: "Icono", tipo: "select", opciones: ["🪟", "🌇", "🌆", "🏙️", "🌄"] },
     ],
-    pastillas: [
-      { name: "nombre", etq: "Nombre del medicamento", tipo: "text", req: true },
-      { name: "dosis", etq: "Dosis", tipo: "text", req: true, ph: "Ej: 1 comprimido" },
-      { name: "horas", etq: "Horas (separadas por comas)", tipo: "text", req: true, ph: "09:00, 21:00" },
-      { name: "icono", etq: "Icono", tipo: "select", opciones: ["💊", "🐟", "🩹", "💉", "🧴", "🌡️"] },
-    ],
   };
 
   function abrirModal(tipo) {
     modalTipo = tipo;
-    $("#modal-titulo").textContent = "Añadir " + { luces: "luz", persianas: "persiana", pastillas: "pastilla" }[tipo];
+    $("#modal-titulo").textContent = "Añadir " + { luces: "luz", persianas: "persiana" }[tipo];
     modalForm.innerHTML = CAMPOS[tipo]
       .map((c) => {
         if (c.tipo === "select") {
@@ -329,24 +255,6 @@
     } else if (modalTipo === "persianas") {
       Almacen.anadir("persianas", { nombre: obj.nombre, sala: obj.sala, icono: obj.icono, posicion: 100 });
       renderPersianas();
-    } else if (modalTipo === "pastillas") {
-      const horas = obj.horas
-        .split(",")
-        .map((h) => h.trim())
-        .filter((h) => /^\d{1,2}:\d{2}$/.test(h));
-      if (!horas.length) {
-        tostada("Introduce al menos una hora válida (HH:MM)");
-        return;
-      }
-      Almacen.anadir("pastillas", {
-        nombre: obj.nombre,
-        dosis: obj.dosis,
-        icono: obj.icono,
-        horas,
-        tomadaHoy: false,
-        ultimaToma: null,
-      });
-      renderPastillas();
     }
     cerrarModal();
     tostada("Añadido correctamente");
@@ -354,7 +262,6 @@
 
   $("#btn-add-luz").addEventListener("click", () => abrirModal("luces"));
   $("#btn-add-persiana").addEventListener("click", () => abrirModal("persianas"));
-  $("#btn-add-pastilla").addEventListener("click", () => abrirModal("pastillas"));
   $("#modal-cancelar").addEventListener("click", cerrarModal);
   $("#modal-guardar").addEventListener("click", guardarModal);
   modal.addEventListener("click", (e) => { if (e.target === modal) cerrarModal(); });
@@ -369,5 +276,4 @@
   // ==================== Arranque ====================
   renderLuces();
   renderPersianas();
-  renderPastillas();
 })();

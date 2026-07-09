@@ -1,7 +1,7 @@
 /**
  * almacen.js — Capa de persistencia sobre localStorage.
  * Actúa como la "base de datos" de la aplicación. Guarda el estado
- * de luces, persianas y pastillas para que se conserve entre sesiones.
+ * de luces y persianas para que se conserve entre sesiones.
  */
 const Almacen = (() => {
   const CLAVE = "casa-domotica-v1";
@@ -16,10 +16,6 @@ const Almacen = (() => {
     persianas: [
       { id: "p1", nombre: "Ventanal", sala: "Salón",      icono: "🪟", posicion: 100 },
       { id: "p2", nombre: "Balcón",   sala: "Dormitorio", icono: "🌇", posicion: 30 },
-    ],
-    pastillas: [
-      { id: "m1", nombre: "Vitamina D", dosis: "1 comprimido", icono: "💊", horas: ["09:00"], tomadaHoy: false, ultimaToma: null },
-      { id: "m2", nombre: "Omega 3",    dosis: "2 cápsulas",   icono: "🐟", horas: ["09:00", "21:00"], tomadaHoy: false, ultimaToma: null },
     ],
   };
 

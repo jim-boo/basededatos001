@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Casa Domótica · Luces, Persianas y Pastillas</title>
+  <title>Casa Domótica · Luces y Persianas</title>
   <link rel="stylesheet" href="css/estilos.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
 </head>
@@ -14,7 +14,7 @@
       <span class="cabecera__logo">🏠</span>
       <div>
         <h1>Casa Domótica</h1>
-        <p class="cabecera__sub">Control de luces, persianas y pastillas</p>
+        <p class="cabecera__sub">Control de luces y persianas</p>
       </div>
     </div>
     <div class="cabecera__estado">
@@ -26,7 +26,6 @@
   <nav class="pestanas" role="tablist">
     <button class="pestana pestana--activa" data-panel="panel-luces" role="tab">💡 Luces</button>
     <button class="pestana" data-panel="panel-persianas" role="tab">🪟 Persianas</button>
-    <button class="pestana" data-panel="panel-pastillas" role="tab">💊 Pastillas</button>
   </nav>
 
   <main class="contenido">
@@ -54,17 +53,6 @@
         </div>
       </div>
       <div id="lista-persianas" class="rejilla"></div>
-    </section>
-
-    <!-- ==================== PASTILLAS ==================== -->
-    <section id="panel-pastillas" class="panel">
-      <div class="panel__cabecera">
-        <h2>Pastillas</h2>
-        <div class="panel__acciones">
-          <button class="btn btn--pri" id="btn-add-pastilla">+ Añadir pastilla</button>
-        </div>
-      </div>
-      <div id="lista-pastillas" class="lista-pastillas"></div>
     </section>
   </main>
 

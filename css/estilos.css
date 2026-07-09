@@ -198,32 +198,6 @@ input[type="range"]::-moz-range-thumb {
 .botonera { display: flex; gap: 8px; margin-top: 12px; }
 .botonera .btn { flex: 1; }
 
-/* ---------- Pastillas ---------- */
-.lista-pastillas { display: flex; flex-direction: column; gap: 12px; }
-.pastilla {
-  background: var(--fondo-2);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  padding: 16px 18px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: var(--sombra);
-}
-.pastilla__icono { font-size: 1.8rem; }
-.pastilla__info { flex: 1; }
-.pastilla__nombre { font-weight: 700; }
-.pastilla__detalle { font-size: .85rem; color: var(--texto-suave); }
-.pastilla__horas { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-.chip {
-  font-size: .75rem; padding: 3px 9px; border-radius: 20px;
-  background: var(--fondo); border: 1px solid var(--borde); color: var(--texto-suave);
-}
-.chip--proxima { background: var(--acento); color: #fff; border-color: var(--acento); }
-.pastilla__acc { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
-.pastilla--tomada { opacity: .55; }
-.pastilla--tomada .pastilla__nombre { text-decoration: line-through; }
-
 /* ---------- Vacío ---------- */
 .vacio {
   text-align: center; padding: 48px 20px; color: var(--texto-suave);

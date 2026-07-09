@@ -4,7 +4,6 @@ Aplicación **gráfica** para controlar tus dispositivos del hogar desde un solo
 
 - 💡 **Luces** — encender/apagar y regular el brillo de cada estancia.
 - 🪟 **Persianas** — subir, bajar o dejar a media altura, con vista previa visual.
-- 💊 **Pastillas** — recordatorio de medicación con horas y registro de la toma diaria.
 
 No necesita instalación ni servidor: es una app web autónoma en HTML, CSS y JavaScript.
 El estado se guarda en tu navegador (`localStorage`), de modo que se conserva entre sesiones.
@@ -27,12 +26,11 @@ python3 -m http.server 8000
 |------------|----------|
 | Luces      | Interruptor on/off, deslizador de brillo, encender/apagar todas, añadir y eliminar |
 | Persianas  | Deslizador de apertura, botones Abrir/50%/Cerrar, vista previa, abrir/cerrar todas |
-| Pastillas  | Marcar como tomada, ver próxima toma resaltada, añadir con horas personalizadas |
 
 Además:
 
 - 🌙 **Tema claro/oscuro** conmutable (se recuerda tu elección).
-- 🕒 **Reloj** en cabecera; la próxima toma de pastillas se resalta automáticamente.
+- 🕒 **Reloj** en cabecera.
 - 📱 **Diseño adaptable** a móvil, tablet y escritorio.
 
 ## 📁 Estructura
