@@ -1,5 +1,16 @@
 # 🏠 Casa Domótica
 
+Este repositorio contiene **dos aplicaciones**:
+
+1. 🌐 **App web** (este directorio) — simulador visual de luces y persianas, sin instalación.
+2. 📱 **App Android para Smart Life** (carpeta [`android/`](android/README.md)) — se conecta a tu cuenta
+   real de Smart Life/Tuya, descubre tus dispositivos y los controla. Instalable en varios teléfonos
+   con configuración compartible. **[Ver guía completa →](android/README.md)**
+
+---
+
+## 🌐 App web
+
 Aplicación **gráfica** para controlar tus dispositivos del hogar desde un solo panel:
 
 - 💡 **Luces** — encender/apagar y regular el brillo de cada estancia.
@@ -37,12 +48,13 @@ Además:
 
 ```
 basededatos001/
-├── index.html          # Estructura de la interfaz
+├── index.html          # Estructura de la interfaz (app web)
 ├── css/
 │   └── estilos.css     # Estilos y temas
-└── js/
-    ├── almacen.js      # Capa de datos (persistencia en localStorage)
-    └── app.js          # Lógica de la interfaz y acciones
+├── js/
+│   ├── almacen.js      # Capa de datos (persistencia en localStorage)
+│   └── app.js          # Lógica de la interfaz y acciones
+└── android/            # App Android nativa para Smart Life (ver android/README.md)
 ```
 
 ## 🔌 Conexión con dispositivos reales
