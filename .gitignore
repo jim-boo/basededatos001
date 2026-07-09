@@ -1,0 +1,6 @@
+# Artefactos de empaquetado / envío
+*.zip
+
+# Temporales del sistema
+.DS_Store
+Thumbs.db
