@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Casa Domótica · Luces, Persianas y Pastillas</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera__marca">
+      <span class="cabecera__logo">🏠</span>
+      <div>
+        <h1>Casa Domótica</h1>
+        <p class="cabecera__sub">Control de luces, persianas y pastillas</p>
+      </div>
+    </div>
+    <div class="cabecera__estado">
+      <span id="reloj" class="reloj">--:--</span>
+      <button id="btn-tema" class="btn-icono" title="Cambiar tema">🌙</button>
+    </div>
+  </header>
+
+  <nav class="pestanas" role="tablist">
+    <button class="pestana pestana--activa" data-panel="panel-luces" role="tab">💡 Luces</button>
+    <button class="pestana" data-panel="panel-persianas" role="tab">🪟 Persianas</button>
+    <button class="pestana" data-panel="panel-pastillas" role="tab">💊 Pastillas</button>
+  </nav>
+
+  <main class="contenido">
+    <!-- ==================== LUCES ==================== -->
+    <section id="panel-luces" class="panel panel--activo">
+      <div class="panel__cabecera">
+        <h2>Luces</h2>
+        <div class="panel__acciones">
+          <button class="btn btn--sec" data-luces-todas="off">Apagar todas</button>
+          <button class="btn btn--sec" data-luces-todas="on">Encender todas</button>
+          <button class="btn btn--pri" id="btn-add-luz">+ Añadir luz</button>
+        </div>
+      </div>
+      <div id="lista-luces" class="rejilla"></div>
+    </section>
+
+    <!-- ==================== PERSIANAS ==================== -->
+    <section id="panel-persianas" class="panel">
+      <div class="panel__cabecera">
+        <h2>Persianas</h2>
+        <div class="panel__acciones">
+          <button class="btn btn--sec" data-persianas-todas="0">Cerrar todas</button>
+          <button class="btn btn--sec" data-persianas-todas="100">Abrir todas</button>
+          <button class="btn btn--pri" id="btn-add-persiana">+ Añadir persiana</button>
+        </div>
+      </div>
+      <div id="lista-persianas" class="rejilla"></div>
+    </section>
+
+    <!-- ==================== PASTILLAS ==================== -->
+    <section id="panel-pastillas" class="panel">
+      <div class="panel__cabecera">
+        <h2>Pastillas</h2>
+        <div class="panel__acciones">
+          <button class="btn btn--pri" id="btn-add-pastilla">+ Añadir pastilla</button>
+        </div>
+      </div>
+      <div id="lista-pastillas" class="lista-pastillas"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL ==================== -->
+  <div id="modal" class="modal oculto">
+    <div class="modal__caja">
+      <h3 id="modal-titulo">Añadir</h3>
+      <form id="modal-form" class="modal__form"></form>
+      <div class="modal__pie">
+        <button type="button" class="btn btn--sec" id="modal-cancelar">Cancelar</button>
+        <button type="button" class="btn btn--pri" id="modal-guardar">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tostada" class="tostada"></div>
+
+  <script src="js/almacen.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
