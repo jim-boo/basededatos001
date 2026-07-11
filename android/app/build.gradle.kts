@@ -12,14 +12,27 @@ android {
         applicationId = "com.casadomotica.smartlife"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    // Keystore versionado para que todas las builds compartan firma y las
+    // actualizaciones se instalen sin desinstalar. Protege solo la identidad
+    // de una app doméstica; no guarda secretos de la casa.
+    signingConfigs {
+        create("release") {
+            storeFile = file("firma-release.keystore")
+            storePassword = "casadomotica2026"
+            keyAlias = "casadomotica"
+            keyPassword = "casadomotica2026"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

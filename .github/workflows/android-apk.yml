@@ -1,0 +1,64 @@
+name: Compilar APK Android
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Compilar y publicar APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      # El SDK de Android viene preinstalado en ubuntu-latest.
+      - name: Compilar APK release firmado
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+
+      - name: Renombrar APK con la versión
+        id: apk
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts)
+          APK="casa-domotica-smartlife-v${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          echo "ruta=$APK" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Guardar como artefacto del workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-release
+          path: ${{ steps.apk.outputs.ruta }}
+
+      # Release "apk-ultima" siempre apuntando al último APK: URL de descarga estable.
+      - name: Publicar en la release apk-ultima
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-ultima --cleanup-tag --yes || true
+          gh release create apk-ultima "${{ steps.apk.outputs.ruta }}" \
+            --title "APK v${{ steps.apk.outputs.version }} (última)" \
+            --notes "APK firmado generado automáticamente desde \`${{ github.sha }}\`.
+
+          **Descarga:** el archivo .apk de aquí abajo. Si tenías instalada una versión anterior firmada con otra clave, Android pedirá desinstalarla primero (solo esta vez)." \
+            --target "${{ github.sha }}"
