@@ -41,6 +41,19 @@ El diseño completo (decisiones, diagramas, flujo de UI) está en
 
 ## 🚀 Despliegue en InfinityFree
 
+### Opción A — Instalador automático (recomendado)
+
+1. Crea una base de datos MySQL en el panel de InfinityFree (**MySQL Databases**).
+2. Sube **solo** el archivo [`instalar.php`](instalar.php) a `htdocs/` con el
+   administrador de archivos del panel.
+3. Ábrelo en el navegador (`https://TU-DOMINIO/instalar.php`), rellena el
+   formulario y pulsa *Instalar*: descarga la app desde GitHub, crea las
+   tablas, escribe la configuración y te da la URL del cron lista para copiar.
+4. Programa el cron cada 1-5 min con esa URL y borra `instalar.php` (el propio
+   instalador tiene un botón para autodestruirse).
+
+### Opción B — Manual
+
 1. **Base de datos:** crea una BD MySQL en el panel y ejecuta `sql/esquema.sql`
    desde phpMyAdmin (incluye datos de ejemplo que puedes borrar).
 2. **Credenciales:** copia `config/config.local.ejemplo.php` como
