@@ -1,3 +1,6 @@
+# Credenciales locales: NUNCA se versionan
+config/config.local.php
+
 # Artefactos de empaquetado / envío
 *.zip
 

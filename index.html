@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Casa Domótica · Luces y Persianas</title>
+  <title>Casa Domótica · Tuya Cloud</title>
   <link rel="stylesheet" href="css/estilos.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
 </head>
@@ -14,63 +14,100 @@
       <span class="cabecera__logo">🏠</span>
       <div>
         <h1>Casa Domótica</h1>
-        <p class="cabecera__sub">Control de luces y persianas</p>
+        <p class="cabecera__sub">Luces · Persianas · Enchufes · Clima · Sensores</p>
       </div>
     </div>
     <div class="cabecera__estado">
       <span id="reloj" class="reloj">--:--</span>
+      <button id="btn-refrescar" class="btn-icono" title="Actualizar estados (batch Tuya)">↻</button>
       <button id="btn-tema" class="btn-icono" title="Cambiar tema">🌙</button>
     </div>
   </header>
 
   <nav class="pestanas" role="tablist">
-    <button class="pestana pestana--activa" data-panel="panel-luces" role="tab">💡 Luces</button>
-    <button class="pestana" data-panel="panel-persianas" role="tab">🪟 Persianas</button>
+    <button class="pestana pestana--activa" data-panel="panel-hogar" role="tab">🏠 Hogar</button>
+    <button class="pestana" data-panel="panel-automatizaciones" role="tab">⚡ Automatizaciones</button>
+    <button class="pestana" data-panel="panel-horarios" role="tab">⏰ Horarios</button>
   </nav>
 
   <main class="contenido">
-    <!-- ==================== LUCES ==================== -->
-    <section id="panel-luces" class="panel panel--activo">
-      <div class="panel__cabecera">
-        <h2>Luces</h2>
-        <div class="panel__acciones">
-          <button class="btn btn--sec" data-luces-todas="off">Apagar todas</button>
-          <button class="btn btn--sec" data-luces-todas="on">Encender todas</button>
-          <button class="btn btn--pri" id="btn-add-luz">+ Añadir luz</button>
-        </div>
-      </div>
-      <div id="lista-luces" class="rejilla"></div>
+    <!-- ==================== HOGAR ==================== -->
+    <section id="panel-hogar" class="panel panel--activo">
+      <div id="barra-plantas" class="barra-plantas"></div>
+      <div id="barra-tipos" class="barra-tipos"></div>
+      <div id="aviso-api" class="aviso oculto"></div>
+      <div id="lista-hogar"></div>
     </section>
 
-    <!-- ==================== PERSIANAS ==================== -->
-    <section id="panel-persianas" class="panel">
+    <!-- ==================== AUTOMATIZACIONES ==================== -->
+    <section id="panel-automatizaciones" class="panel">
       <div class="panel__cabecera">
-        <h2>Persianas</h2>
-        <div class="panel__acciones">
-          <button class="btn btn--sec" data-persianas-todas="0">Cerrar todas</button>
-          <button class="btn btn--sec" data-persianas-todas="100">Abrir todas</button>
-          <button class="btn btn--pri" id="btn-add-persiana">+ Añadir persiana</button>
-        </div>
+        <h2>Automatizaciones</h2>
+        <p class="panel__ayuda">Si el dispositivo origen pasa al estado indicado (y se cumplen las
+        condiciones), se ejecuta la acción sobre el destino, al momento o con retardo.</p>
       </div>
-      <div id="lista-persianas" class="rejilla"></div>
+
+      <form id="form-automatizacion" class="formulario">
+        <div class="campo"><label>Nombre</label>
+          <input name="nombre" placeholder="Luz nocturna por movimiento"></div>
+        <div class="campo"><label>Dispositivo origen</label>
+          <select name="origen" id="sel-auto-origen" required></select></div>
+        <div class="campo"><label>Disparador</label>
+          <select name="disparador" id="sel-auto-disparador" required></select></div>
+        <div class="campo"><label>Dispositivo destino</label>
+          <select name="destino" id="sel-auto-destino" required></select></div>
+        <div class="campo"><label>Acción</label>
+          <select name="accion" id="sel-auto-accion" required></select></div>
+        <div class="campo"><label>Retardo</label>
+          <div class="campo-inline">
+            <input name="retardo" type="number" min="0" value="0" style="width:90px">
+            <select name="retardo_unidad"><option value="1">segundos</option><option value="60">minutos</option></select>
+          </div></div>
+        <div class="campo campo--ancho"><label>Condición horaria (opcional, AND)</label>
+          <div class="campo-inline">
+            <span>entre</span><input name="cond_desde" type="time">
+            <span>y</span><input name="cond_hasta" type="time">
+          </div></div>
+        <div class="campo campo--ancho">
+          <button type="submit" class="btn btn--pri">+ Crear automatización</button>
+        </div>
+      </form>
+
+      <div id="lista-automatizaciones" class="lista-reglas"></div>
+    </section>
+
+    <!-- ==================== HORARIOS ==================== -->
+    <section id="panel-horarios" class="panel">
+      <div class="panel__cabecera">
+        <h2>Programador horario</h2>
+        <p class="panel__ayuda">Sin marcar días, semanas o meses la regla se aplica siempre.
+        El servidor evalúa localmente y solo llama a Tuya cuando toca ejecutar.</p>
+      </div>
+
+      <form id="form-horario" class="formulario">
+        <div class="campo"><label>Dispositivo</label>
+          <select name="dispositivo" id="sel-hor-dispositivo" required></select></div>
+        <div class="campo"><label>Acción</label>
+          <select name="accion" id="sel-hor-accion" required></select></div>
+        <div class="campo"><label>Hora</label>
+          <input name="hora" type="time" required></div>
+        <div class="campo campo--ancho"><label>Días de la semana</label>
+          <div class="grupo-chips" id="chips-dias"></div></div>
+        <div class="campo campo--ancho"><label>Semanas del mes</label>
+          <div class="grupo-chips" id="chips-semanas"></div></div>
+        <div class="campo campo--ancho"><label>Meses</label>
+          <div class="grupo-chips" id="chips-meses"></div></div>
+        <div class="campo campo--ancho">
+          <button type="submit" class="btn btn--pri">+ Crear horario</button>
+        </div>
+      </form>
+
+      <div id="lista-horarios" class="lista-reglas"></div>
     </section>
   </main>
 
-  <!-- ==================== MODAL ==================== -->
-  <div id="modal" class="modal oculto">
-    <div class="modal__caja">
-      <h3 id="modal-titulo">Añadir</h3>
-      <form id="modal-form" class="modal__form"></form>
-      <div class="modal__pie">
-        <button type="button" class="btn btn--sec" id="modal-cancelar">Cancelar</button>
-        <button type="button" class="btn btn--pri" id="modal-guardar">Guardar</button>
-      </div>
-    </div>
-  </div>
-
   <div id="tostada" class="tostada"></div>
 
-  <script src="js/almacen.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

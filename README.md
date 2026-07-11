@@ -1,8 +1,10 @@
-# 🏠 Casa Domótica
+# 🏠 Casa Domótica × Tuya Cloud
 
 Este repositorio contiene **dos aplicaciones**:
 
-1. 🌐 **App web** (este directorio) — simulador visual de luces y persianas, sin instalación.
+1. 🌐 **App web PHP + MySQL** (este directorio) — control del hogar conectado a la
+   **API de Tuya Cloud**, diseñada para hosting compartido gratuito (**InfinityFree**):
+   PHP 7.4/8.x estructurado + MySQL + frontend ligero sin frameworks.
 2. 📱 **App Android para Smart Life** (carpeta [`android/`](android/README.md)) — se conecta a tu cuenta
    real de Smart Life/Tuya, descubre tus dispositivos y los controla. Instalable en varios teléfonos
    con configuración compartible. **[Ver guía completa →](android/README.md)**
@@ -11,56 +13,60 @@ Este repositorio contiene **dos aplicaciones**:
 
 ## 🌐 App web
 
-Aplicación **gráfica** para controlar tus dispositivos del hogar desde un solo panel:
+- 💡 **Luces** · 🪟 **Persianas** · 🔌 **Enchufes** · 🌡️ **Climatización** · 📡 **Sensores**
+- 🗺️ **Zonificación** por plantas y habitaciones con **vistas cruzadas**
+  (ej. *"persianas de la Planta Baja"*).
+- ⚡ **Automatizaciones**: disparadores por cambio de estado, condiciones
+  AND/OR y retardos configurables.
+- ⏰ **Programador horario**: hora exacta, días de semana, semanas del mes y meses.
+- 🚦 **Optimización de cuota**: caché de estados en MySQL, lecturas SOLO en
+  bloque (`GET /v2.0/cloud/thing/batch`) y cron ligero.
 
-- 💡 **Luces** — encender/apagar y regular el brillo de cada estancia.
-- 🪟 **Persianas** — subir, bajar o dejar a media altura, con vista previa visual.
-
-No necesita instalación ni servidor: es una app web autónoma en HTML, CSS y JavaScript.
-El estado se guarda en tu navegador (`localStorage`), de modo que se conserva entre sesiones.
-
-## 🚀 Cómo usarla
-
-Abre `index.html` en cualquier navegador moderno. Doble clic sobre el archivo es suficiente.
-
-O bien, si prefieres servirlo localmente:
-
-```bash
-# Con Python
-python3 -m http.server 8000
-# luego abre http://localhost:8000
-```
-
-## ✨ Funciones
-
-| Panel      | Acciones |
-|------------|----------|
-| Luces      | Interruptor on/off, deslizador de brillo, encender/apagar todas, añadir y eliminar |
-| Persianas  | Deslizador de apertura, botones Abrir/50%/Cerrar, vista previa, abrir/cerrar todas |
-
-Además:
-
-- 🌙 **Tema claro/oscuro** conmutable (se recuerda tu elección).
-- 🕒 **Reloj** en cabecera.
-- 📱 **Diseño adaptable** a móvil, tablet y escritorio.
+El diseño completo (decisiones, diagramas, flujo de UI) está en
+[**ARQUITECTURA.md**](ARQUITECTURA.md).
 
 ## 📁 Estructura
 
 ```
-basededatos001/
-├── index.html          # Estructura de la interfaz (app web)
-├── css/
-│   └── estilos.css     # Estilos y temas
-├── js/
-│   ├── almacen.js      # Capa de datos (persistencia en localStorage)
-│   └── app.js          # Lógica de la interfaz y acciones
-└── android/            # App Android nativa para Smart Life (ver android/README.md)
+├── index.html / css/ / js/   Frontend (SPA ligera)
+├── api/                      Endpoints REST (estructura, estados, comando,
+│                             automatizaciones, horarios)
+├── src/                      BaseDatos (PDO), TuyaCliente (firma v2 + batch),
+│                             Automatizador (triggers AND/OR), Programador (horarios+cola)
+├── cron/cron.php             Tarea programada (cada 1-5 min)
+├── config/                   config.php (getenv → config.local.php)
+├── sql/esquema.sql           DDL MySQL con FKs + datos semilla
+└── android/                  App Android nativa para Smart Life (ver android/README.md)
 ```
 
-## 🔌 Conexión con dispositivos reales
+## 🚀 Despliegue en InfinityFree
 
-Ahora mismo la app **simula** los dispositivos. Para controlar hardware real
-(bombillas inteligentes, motores de persiana, etc.) basta con sustituir las
-llamadas a `Almacen.actualizar(...)` en `js/app.js` por peticiones a tu API
-domótica (Home Assistant, MQTT, Philips Hue, Shelly, Tuya…). La capa de datos
-y la interfaz ya están separadas para facilitar esa integración.
+1. **Base de datos:** crea una BD MySQL en el panel y ejecuta `sql/esquema.sql`
+   desde phpMyAdmin (incluye datos de ejemplo que puedes borrar).
+2. **Credenciales:** copia `config/config.local.ejemplo.php` como
+   `config/config.local.php` y rellena BD + Tuya (Access ID/Secret de
+   [iot.tuya.com](https://iot.tuya.com), endpoint de tu región, p. ej.
+   `https://openapi.tuyaeu.com`). Este archivo está en `.gitignore`.
+3. **Subida:** sube todo el contenido del repo (salvo `android/`) a `htdocs/` por FTP.
+4. **Cron:** programa (cron de InfinityFree o [cron-job.org](https://cron-job.org))
+   una llamada cada 1-5 minutos a:
+   `https://TU-DOMINIO/cron/cron.php?clave=TU_CRON_CLAVE`
+5. **Dispositivos:** da de alta tus dispositivos en la tabla `dispositivos` con
+   su `id_tuya` y un `dps_mapping` acorde a sus *codes* (los ves en
+   iot.tuya.com → Cloud → API Explorer → Query Things Data Model), p. ej.:
+   ```json
+   {"interruptor":"switch_led","brillo":"bright_value","brillo_max":1000}
+   ```
+
+## 🧪 Desarrollo local
+
+```bash
+php -S localhost:8000            # sirve frontend + API
+# Con MySQL local: crea la BD con sql/esquema.sql y apunta config.local.php.
+# Sin MySQL: config.local.php admite 'DB_DSN' => 'sqlite:/ruta/prueba.db'
+```
+
+## 🔒 Seguridad
+
+Credenciales fuera del repo, PDO con *prepared statements*, cron protegido por
+clave secreta (`hash_equals`), salida escapada en el frontend.
